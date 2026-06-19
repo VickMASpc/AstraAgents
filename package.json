@@ -1,0 +1,36 @@
+{
+  "name": "astraagents",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AstraAgents WhatsApp persona workspace bot",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/app.ts",
+    "build": "tsc",
+    "start": "node dist/src/app.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "tsx src/db/migrate.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.18.0",
+    "@whiskeysockets/baileys": "^6.7.18",
+    "better-sqlite3": "^11.8.1",
+    "dotenv": "^16.4.5",
+    "drizzle-orm": "^0.44.2",
+    "pino": "^9.4.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^24.0.4",
+    "drizzle-kit": "^0.31.4",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  }
+}
