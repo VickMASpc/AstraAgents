@@ -10,10 +10,10 @@ export interface WhatsAppGroupMetadata {
 }
 
 export interface WhatsAppMessageKeyLike {
-  readonly id?: string;
+  readonly id?: string | null;
   readonly remoteJid?: string | null;
   readonly participant?: string | null;
-  readonly fromMe?: boolean;
+  readonly fromMe?: boolean | null;
 }
 
 export interface WhatsAppConversationContent {
@@ -62,6 +62,7 @@ export interface NormalizedWhatsAppMessage {
   readonly isOwner: boolean;
   readonly isAdmin: boolean;
   readonly createdAt: Date;
+  readonly groupMetadata?: WhatsAppGroupMetadata | null;
   readonly raw: {
     readonly remoteJid: string;
     readonly participantJid: string;

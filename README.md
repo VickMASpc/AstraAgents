@@ -28,15 +28,15 @@ npm run db:migrate
 npm run dev
 ```
 
-The app name is `AstraAgents`.
+The bot name defaults to `AstraAgents`.
 
 ## Environment
 
-Start from [.env.example](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/.env.example).
+Start from [`.env.example`](./.env.example).
 
 Important defaults:
 
-- `APP_NAME=AstraAgents`
+- `BOT_NAME=AstraAgents`
 - `GOOGLE_AI_MAIN_MODEL=gemma-4-31b-it`
 - `GOOGLE_AI_FAST_MODEL=gemma-4-26b-a4b-it`
 - `ENABLE_CODE_EXECUTION=false`
@@ -164,9 +164,9 @@ Rate limits:
 
 ## Docs
 
-- [Commands](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/commands.md)
-- [Configuration](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/configuration.md)
-- [Privacy and Memory](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/privacy-memory.md)
-- [Google AI Models](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/google-ai-models.md)
-- [Backup and Restore](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/backup-restore.md)
-- [Deployment](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/deployment.md)
+- [Commands](./docs/commands.md)
+- [Configuration](./docs/configuration.md)
+- [Privacy and Memory](./docs/privacy-memory.md)
+- [Google AI Models](./docs/google-ai-models.md)
+- [Backup and Restore](./docs/backup-restore.md)
+- [Deployment](./docs/deployment.md)

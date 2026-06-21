@@ -2,7 +2,7 @@
 
 ## Core
 
-- `APP_NAME`
+- `BOT_NAME`
 - `BOT_PREFIX`
 - `NODE_ENV`
 - `DATABASE_URL`

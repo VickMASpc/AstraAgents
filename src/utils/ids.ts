@@ -16,6 +16,10 @@ export function createGroupId(): string {
   return makeId(ID_PREFIXES.group);
 }
 
+export function createGroupMemberId(): string {
+  return makeId(ID_PREFIXES.groupMember);
+}
+
 export function createPersonaId(): string {
   return makeId(ID_PREFIXES.persona);
 }

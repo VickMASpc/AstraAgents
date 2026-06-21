@@ -100,6 +100,7 @@ export function normalizeIncomingMessage(
     isAdmin:
       chatType === "group" ? isAdminJid(participantJid, options.groupMetadata ?? null) : false,
     createdAt: timestampToDate(message.messageTimestamp),
+    groupMetadata: options.groupMetadata ?? null,
     raw: {
       remoteJid,
       participantJid

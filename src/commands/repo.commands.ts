@@ -13,7 +13,8 @@ export function createRepoCommands(
         name: "repo",
         aliases: [],
         mode: "system",
-        description: "Analyze a public GitHub repository."
+        description: "Analyze a public GitHub repository.",
+        rateLimitKey: "repo-analysis"
       },
       execute: async ({ request, senderId, chatId, isGroup }) => {
         const scope = isGroup ? "group" : "user";
@@ -33,7 +34,8 @@ export function createRepoCommands(
         name: "review",
         aliases: [],
         mode: "system",
-        description: "Review pasted code or a public GitHub repository."
+        description: "Review pasted code or a public GitHub repository.",
+        rateLimitKey: "repo-analysis"
       },
       execute: async ({ request, senderId, chatId, isGroup }) => {
         const scope = isGroup ? "group" : "user";

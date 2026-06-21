@@ -15,7 +15,8 @@ export function createResearchCommands(
         name: "research",
         aliases: [],
         mode: "system",
-        description: "Run research or show the latest research."
+        description: "Run research or show the latest research.",
+        rateLimitKey: "research"
       },
       execute: async ({ request, senderId, chatId, isGroup }) => {
         const scope = isGroup ? "group" : "user";
@@ -37,7 +38,8 @@ export function createResearchCommands(
         name: "deepresearch",
         aliases: [],
         mode: "system",
-        description: "Run a four-stage deep research flow."
+        description: "Run a four-stage deep research flow.",
+        rateLimitKey: "deep-research"
       },
       execute: async ({ request, senderId, chatId, isGroup }) => {
         const scope = isGroup ? "group" : "user";

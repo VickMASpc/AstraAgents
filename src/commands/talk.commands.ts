@@ -12,7 +12,8 @@ export function createTalkCommands(
         name: "talk",
         aliases: ["p"],
         mode: "system",
-        description: "Talk to a persona."
+        description: "Talk to a persona.",
+        rateLimitKey: "persona-response"
       },
       execute: async ({ request, senderId, chatId, isGroup }) => {
         const scope = isGroup ? "group" : "user";
@@ -33,7 +34,8 @@ export function createTalkCommands(
         name: "reply",
         aliases: [],
         mode: "system",
-        description: "Reply on the active persona chat."
+        description: "Reply on the active persona chat.",
+        rateLimitKey: "persona-response"
       },
       execute: async ({ request, senderId, chatId, isGroup }) => {
         const scope = isGroup ? "group" : "user";

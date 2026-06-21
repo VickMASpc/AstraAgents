@@ -9,6 +9,14 @@ import type { AppLogger } from "../observability/logger.js";
 import { GroupMetadataCache } from "./groupMetadata.js";
 import { loadWhatsAppAuthState } from "./auth.js";
 import { MessageDeduplicator } from "./incoming.js";
+import type { WhatsAppMessageLike } from "./types.js";
+
+export interface WhatsAppConnectionOptions {
+  readonly onMessage?: (
+    message: WhatsAppMessageLike,
+    connection: Pick<WhatsAppConnection, "socket" | "groupMetadataCache" | "deduplicator">
+  ) => Promise<void>;
+}
 
 export interface WhatsAppConnection {
   readonly socket: ReturnType<typeof makeWASocket>;
@@ -41,6 +49,7 @@ function wait(ms: number): Promise<void> {
 export async function connectWhatsApp(
   env: Env,
   logger: AppLogger,
+  options: WhatsAppConnectionOptions = {},
   attempt = 0
 ): Promise<WhatsAppConnection> {
   const { state, saveCreds } = await loadWhatsAppAuthState(env.WHATSAPP_AUTH_DIR);
@@ -58,7 +67,19 @@ export async function connectWhatsApp(
 
   const deduplicator = new MessageDeduplicator();
   const groupMetadataCache = new GroupMetadataCache(socket, logger);
+  const routeContext = { socket, groupMetadataCache, deduplicator };
   socket.ev.on("creds.update", saveCreds);
+  socket.ev.on("messages.upsert", ({ messages, type }) => {
+    if (type !== "notify" || !options.onMessage) {
+      return;
+    }
+
+    for (const message of messages) {
+      void options
+        .onMessage(message as unknown as WhatsAppMessageLike, routeContext)
+        .catch((error: unknown) => logger.error("Unhandled WhatsApp message handler failure", { err: error }));
+    }
+  });
 
   socket.ev.on("connection.update", async (update) => {
     if (update.connection === "open") {
@@ -79,12 +100,12 @@ export async function connectWhatsApp(
     const backoffMs = Math.min(30_000, 1_000 * 2 ** Math.min(attempt, 5));
     logger.warn("WhatsApp connection closed", { statusCode, retryInMs: backoffMs });
     await wait(backoffMs);
-    await connectWhatsApp(env, logger, attempt + 1);
+    await connectWhatsApp(env, logger, options, attempt + 1);
   });
 
   if (env.WHATSAPP_PAIRING_NUMBER.trim().length > 0 && !state.creds.registered) {
-    const pairingCode = await socket.requestPairingCode(env.WHATSAPP_PAIRING_NUMBER.trim());
-    logger.info("WhatsApp pairing code generated", { pairingCode });
+    await socket.requestPairingCode(env.WHATSAPP_PAIRING_NUMBER.trim());
+    logger.info("WhatsApp pairing code generated");
   }
 
   return {

@@ -7,6 +7,7 @@ export const DEFAULT_RATE_LIMIT_MAX = 5;
 export const ID_PREFIXES = {
   user: "usr_",
   group: "grp_",
+  groupMember: "gmb_",
   persona: "per_",
   chat: "chat_",
   message: "msg_",

@@ -9,6 +9,7 @@ import {
   createGoogleCallId,
   createGroupId,
   createGroupProfileId,
+  createGroupMemberId,
   createMemoryFactId,
   createPendingId,
   createPrivacyId,
@@ -29,6 +30,7 @@ import {
   googleAiCalls,
   groupProfiles,
   groups,
+  groupMembers,
   memoryFacts,
   pendingActions,
   personaChats,
@@ -107,6 +109,54 @@ export class GroupsRepository {
       updatedAt: now
     }).run();
     return { id, jidHash: params.jidHash };
+  }
+}
+
+export class GroupMembersRepository {
+  public constructor(private readonly db: Db) {}
+
+  public upsert(params: {
+    groupId: string;
+    userId: string;
+    role?: "member" | "admin" | "superadmin";
+    isActive?: boolean;
+    joinedAt?: Date;
+    now?: Date;
+  }): { id: string; groupId: string; userId: string } {
+    const now = params.now ?? new Date();
+    const joinedAt = params.joinedAt ?? now;
+    const existing = this.db
+      .select()
+      .from(groupMembers)
+      .where(and(eq(groupMembers.groupId, params.groupId), eq(groupMembers.userId, params.userId)))
+      .limit(1)
+      .get();
+
+    if (existing) {
+      this.db
+        .update(groupMembers)
+        .set({
+          role: params.role ?? existing.role,
+          isActive: params.isActive ?? existing.isActive,
+          updatedAt: now
+        })
+        .where(eq(groupMembers.id, existing.id))
+        .run();
+      return { id: existing.id, groupId: existing.groupId, userId: existing.userId };
+    }
+
+    const id = createGroupMemberId();
+    this.db.insert(groupMembers).values({
+      id,
+      groupId: params.groupId,
+      userId: params.userId,
+      role: params.role ?? "member",
+      isActive: params.isActive ?? true,
+      joinedAt,
+      createdAt: now,
+      updatedAt: now
+    }).run();
+    return { id, groupId: params.groupId, userId: params.userId };
   }
 }
 
@@ -613,6 +663,7 @@ export function createRepositories(db: Db) {
   return {
     users: new UsersRepository(db),
     groups: new GroupsRepository(db),
+    groupMembers: new GroupMembersRepository(db),
     pendingActions: new PendingActionsRepository(db),
     googleAiCalls: new GoogleAiCallsRepository(db),
     profiles: new ProfilesRepository(db),

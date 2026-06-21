@@ -27,6 +27,7 @@ export interface CommandAccessContext {
   readonly isGroup: boolean;
   readonly isAdmin: boolean;
   readonly isOwner: boolean;
+  readonly quotedText?: string | null;
 }
 
 export interface CommandExecutionContext extends CommandAccessContext {
