@@ -1,6 +1,8 @@
 import { REDACTION_MASK } from "../config/constants.js";
+import { isRawJid } from "./hash.js";
 
 const SECRET_KEY_PATTERNS = [
+  /google/i,
   /gemini/i,
   /api[-_]?key/i,
   /token/i,
@@ -14,6 +16,11 @@ const SECRET_KEY_PATTERNS = [
 
 const JID_PATTERN = /\b\d{6,20}(:\d+)?@(?:s\.whatsapp\.net|g\.us|lid)\b/gi;
 const LONG_DIGIT_PATTERN = /\b\d{8,20}\b/g;
+const API_KEY_PATTERN = /\b(?:AIza|sk-|ya29\.)[A-Za-z0-9._-]+\b/g;
+
+export function redactRawJid(value: string): string {
+  return isRawJid(value) ? REDACTION_MASK : value.replace(JID_PATTERN, REDACTION_MASK);
+}
 
 export function safeRedactValue(value: string, keyHint?: string): string {
   if (value.length === 0) {
@@ -26,16 +33,15 @@ export function safeRedactValue(value: string, keyHint?: string): string {
 
   const lowerValue = value.toLowerCase();
   if (
-    lowerValue.includes("s.whatsapp.net") ||
-    lowerValue.includes("g.us") ||
     lowerValue.includes("wa-auth") ||
+    lowerValue.includes("google_ai") ||
     lowerValue.includes("gemini") ||
     /^\.?\/?data\/wa-auth/.test(lowerValue)
   ) {
     return REDACTION_MASK;
   }
 
-  return value.replace(JID_PATTERN, REDACTION_MASK).replace(LONG_DIGIT_PATTERN, REDACTION_MASK);
+  return redactRawJid(value).replace(API_KEY_PATTERN, REDACTION_MASK).replace(LONG_DIGIT_PATTERN, REDACTION_MASK);
 }
 
 export function redactObjectDeep<T>(input: T): T {

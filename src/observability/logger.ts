@@ -1,6 +1,7 @@
 import pino, { stdSerializers, type Logger, type LoggerOptions, type SerializedError } from "pino";
 
 import type { Env } from "../config/env.js";
+import { safeRedactValue } from "../security/redaction.js";
 import { redactObjectDeep } from "../security/redaction.js";
 
 export interface AppLogger {
@@ -30,27 +31,27 @@ class SafeLogger implements AppLogger {
   }
 
   public fatal(message: string, context?: Record<string, unknown>): void {
-    this.raw.fatal(redactLogContext(context), message);
+    this.raw.fatal(redactLogContext(context), safeRedactValue(message, "log_message"));
   }
 
   public error(message: string, context?: Record<string, unknown>): void {
-    this.raw.error(redactLogContext(context), message);
+    this.raw.error(redactLogContext(context), safeRedactValue(message, "log_message"));
   }
 
   public warn(message: string, context?: Record<string, unknown>): void {
-    this.raw.warn(redactLogContext(context), message);
+    this.raw.warn(redactLogContext(context), safeRedactValue(message, "log_message"));
   }
 
   public info(message: string, context?: Record<string, unknown>): void {
-    this.raw.info(redactLogContext(context), message);
+    this.raw.info(redactLogContext(context), safeRedactValue(message, "log_message"));
   }
 
   public debug(message: string, context?: Record<string, unknown>): void {
-    this.raw.debug(redactLogContext(context), message);
+    this.raw.debug(redactLogContext(context), safeRedactValue(message, "log_message"));
   }
 
   public trace(message: string, context?: Record<string, unknown>): void {
-    this.raw.trace(redactLogContext(context), message);
+    this.raw.trace(redactLogContext(context), safeRedactValue(message, "log_message"));
   }
 }
 

@@ -3,9 +3,10 @@ import { mkdirSync } from "node:fs";
 import type { GoogleGenAI } from "@google/genai";
 
 import type { Env } from "../config/env.js";
+import { initializeDatabaseAt } from "../db/migrate.js";
 import { createLogger, type AppLogger } from "../observability/logger.js";
 import { startStatusServer, type StatusServerHandle } from "../server/status-server.js";
-import { connectWhatsApp, type WhatsAppConnection } from "../transport/whatsapp.js";
+import { connectWhatsApp, type WhatsAppConnection } from "../whatsapp/connect.js";
 
 export interface RuntimeDependencies {
   readonly createAiClient: () => GoogleGenAI;
@@ -13,6 +14,7 @@ export interface RuntimeDependencies {
 
 export interface RuntimeServices {
   readonly logger: AppLogger;
+  readonly database?: ReturnType<typeof initializeDatabaseAt>;
   readonly statusServer?: StatusServerHandle;
   readonly whatsapp?: WhatsAppConnection;
 }
@@ -21,6 +23,7 @@ export async function loadRuntime(env: Env, dependencies: RuntimeDependencies): 
   mkdirSync(env.WHATSAPP_AUTH_DIR, { recursive: true });
 
   const logger = createLogger(env);
+  const database = initializeDatabaseAt(env.DATABASE_URL);
 
   const aiClient = dependencies.createAiClient();
   void aiClient;
@@ -30,6 +33,7 @@ export async function loadRuntime(env: Env, dependencies: RuntimeDependencies): 
 
   return {
     logger,
+    database,
     statusServer,
     whatsapp
   };

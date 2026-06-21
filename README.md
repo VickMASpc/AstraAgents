@@ -1,135 +1,172 @@
 # AstraAgents
 
-AstraAgents is a TypeScript WhatsApp bot scaffold for persona-based AI agents. This project is built for Node.js 20+, SQLite, Drizzle ORM, Baileys-compatible WhatsApp transport, Google AI integration, and strict command routing.
+AstraAgents is a WhatsApp bot for persistent AI personas, persona-scoped chats, privacy-controlled memory, research, and static repository/code analysis. It runs locally with Node.js, SQLite, Baileys, and Google AI.
+
+## What It Does
+
+- Creates unlimited first-class personas with persistent config and capabilities.
+- Supports manual persona creation and AI-assisted draft creation with confirmation.
+- Stores multiple chats per persona and routes replies through the active chat.
+- Builds privacy-aware user/group/profile/memory context.
+- Runs research and deep research with persisted sources.
+- Performs static-only public GitHub repository analysis and pasted code review.
+- Uses SQLite for persistence and avoids storing raw JIDs in app data.
 
 ## Requirements
 
 - Node.js 20+
 - npm 10+
-- A WhatsApp account for bot login
-- A Gemini API key for non-test environments
+- A Google AI API key for non-test environments
+- A WhatsApp account for QR login or pairing-code login
 
-## Local setup
-
-1. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-2. Copy the environment file and adjust values:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-3. Run database initialization:
-
-   ```bash
-   npm run db:migrate
-   ```
-
-4. Start in development mode:
-
-   ```bash
-   npm run dev
-   ```
-
-## Environment setup
-
-Key settings:
-
-- `BOT_PREFIX`: command prefix, default `!`
-- `OWNER_NUMBERS`: comma-separated owner phone numbers
-- `JID_HASH_SALT`: required for stable JID hashing
-- `DATABASE_URL`: SQLite file path in `file:...` format
-- `WHATSAPP_AUTH_DIR`: directory used for Baileys auth state
-- `WHATSAPP_PAIRING_NUMBER`: set this for pairing-code login
-- `WHATSAPP_PRINT_QR`: set `true` to print QR in terminal
-- `PUBLIC_STATUS_SERVER`: enable the HTTP status server
-- `GEMINI_API_KEY`: required outside tests
-
-## WhatsApp QR login
-
-Leave `WHATSAPP_PAIRING_NUMBER` empty.
-
-If `WHATSAPP_PRINT_QR=true`, the QR will print in the terminal. Otherwise, rely on the standard Baileys login flow and terminal logs.
-
-## WhatsApp pairing code login
-
-Set:
-
-- `WHATSAPP_PAIRING_NUMBER=5511999999999`
-
-Then start the bot. It will request a pairing code when the account is not yet registered in the auth directory.
-
-## Running tests
+## Quick Start
 
 ```bash
+npm install
+copy .env.example .env
+npm run db:migrate
+npm run dev
+```
+
+The app name is `AstraAgents`.
+
+## Environment
+
+Start from [.env.example](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/.env.example).
+
+Important defaults:
+
+- `APP_NAME=AstraAgents`
+- `GOOGLE_AI_MAIN_MODEL=gemma-4-31b-it`
+- `GOOGLE_AI_FAST_MODEL=gemma-4-26b-a4b-it`
+- `ENABLE_CODE_EXECUTION=false`
+- `DATABASE_URL=file:./data/astraagents.sqlite`
+- `WHATSAPP_AUTH_DIR=./data/wa-auth`
+
+## Running Locally
+
+```bash
+npm run typecheck
 npm test
-```
-
-For watch mode:
-
-```bash
-npm run test:watch
-```
-
-## Build and start
-
-```bash
 npm run build
-npm start
+npm run dev
+```
+
+Status server:
+
+- `GET /`
+- `GET /health`
+
+Default port: `3000`
+
+## WhatsApp Pairing
+
+QR login:
+
+1. Set `WHATSAPP_PRINT_QR=true`.
+2. Run `npm run dev`.
+3. Scan the QR code shown in the terminal.
+
+Pairing code:
+
+1. Set `WHATSAPP_PAIRING_NUMBER=<full phone number>`.
+2. Run `npm run dev`.
+3. Enter the pairing code shown in the logs into WhatsApp.
+
+## First Persona
+
+Manual:
+
+```text
+!persona create name="Research Analyst" description="Finds evidence and summarizes it." instruction="Be direct, careful with claims, and source-aware." tone="direct"
+```
+
+AI-assisted:
+
+```text
+!persona create ai a senior TypeScript architecture agent that reviews code and plans refactors
+```
+
+Confirm the draft with:
+
+```text
+!confirm <token>
+```
+
+## First Chat
+
+Start directly:
+
+```text
+!talk research-analyst Explain the repository structure
+```
+
+Or explicitly create a chat first:
+
+```text
+!chat new research-analyst Architecture Review
+!reply Start with the routing layer
 ```
 
 ## Docker
 
-Build and run:
+Validate config:
+
+```bash
+docker compose config
+```
+
+Run:
 
 ```bash
 docker compose up --build
 ```
 
-The container exposes port `3000` and mounts `./data` into `/app/data`.
+Compose mounts:
 
-## Status server
+- `./data`
+- `.env`
 
-When `PUBLIC_STATUS_SERVER=true`, the app exposes:
+## Security
 
-- `GET /` – basic bot metadata
-- `GET /health` – readiness and uptime summary
+- Raw JIDs are hashed before app persistence and redacted from logs.
+- Secrets are redacted from safe env summaries and logger output.
+- Repo analysis and code review are static only. Repository code is never executed.
+- Destructive flows require explicit confirmation wording.
 
-## Command reference
+## Troubleshooting
 
-Current scaffold commands are foundational and meant for the command router layer:
+Missing API key:
 
-- `!help`
-- `!menu`
-- `!ping`
-- `!persona create "Name" | description`
-- `!persona list`
+- Set `GOOGLE_AI_API_KEY` in `.env`.
 
-The utilities in this milestone already support:
+WhatsApp pairing:
 
-- strict command splitting
-- alias normalization
-- safe text truncation
-- pagination
-- slug generation
-- pipe-delimited parsing
+- Verify `WHATSAPP_AUTH_DIR` is writable.
+- Remove stale auth data only if you intend to re-pair.
 
-## Security notes
+QR login:
 
-- Raw JIDs should never be persisted. Persist only hashed JIDs using `JID_HASH_SALT`.
-- Avoid sharing `.env`, WhatsApp auth files, or SQLite backups publicly.
-- The logger redacts API keys, owner numbers, pairing numbers, auth paths, and raw JIDs.
-- Keep `data/` backed up securely because it contains auth state and the SQLite database.
+- Ensure `WHATSAPP_PRINT_QR=true`.
 
-## SQLite backup notes
+Database path:
 
-Before upgrading or redeploying:
+- Confirm `DATABASE_URL` points to a writable location.
 
-1. Stop the bot cleanly.
-2. Copy the full `data/` directory.
-3. Store backups encrypted if possible.
-4. Restore both the database file and WhatsApp auth directory together.
+Model/tool unsupported:
+
+- Search, structured output, and code execution are model-gated.
+- Tool-specific model slots are configurable in `.env`.
+
+Rate limits:
+
+- Commands are rate-limited. Use `!admin rate-limits` as an owner to inspect recent hits.
+
+## Docs
+
+- [Commands](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/commands.md)
+- [Configuration](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/configuration.md)
+- [Privacy and Memory](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/privacy-memory.md)
+- [Google AI Models](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/google-ai-models.md)
+- [Backup and Restore](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/backup-restore.md)
+- [Deployment](C:/Users/Victor/Downloads/Nova pasta (17)/AstraAgents/docs/deployment.md)

@@ -10,4 +10,10 @@ describe("hashJid", () => {
     expect(first).toBe(second);
     expect(first.startsWith("jid_")).toBe(true);
   });
+
+  it("changes when the salt changes", () => {
+    expect(hashJid("5511999999999@s.whatsapp.net", "salt-a")).not.toBe(
+      hashJid("5511999999999@s.whatsapp.net", "salt-b")
+    );
+  });
 });

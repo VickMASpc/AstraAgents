@@ -6,6 +6,7 @@ describe("redaction", () => {
   it("redacts secrets and raw jids", () => {
     expect(safeRedactValue("5511999999999@s.whatsapp.net")).toBe("[REDACTED]");
     expect(safeRedactValue("secret-key", "GEMINI_API_KEY")).toBe("[REDACTED]");
+    expect(safeRedactValue("Bearer AIzaSyExampleSecret")).toContain("[REDACTED]");
   });
 
   it("redacts nested objects", () => {
@@ -22,5 +23,10 @@ describe("redaction", () => {
         jid: "[REDACTED]"
       }
     });
+  });
+
+  it("removes jid-looking values from free text", () => {
+    const input = "User 5511999999999@s.whatsapp.net used key AIzaSecretValue";
+    expect(safeRedactValue(input)).toBe("User [REDACTED] used key [REDACTED]");
   });
 });

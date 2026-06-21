@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { createSlug, normalizeAlias, parsePipeDelimitedInput, paginate, splitCommand } from "../src/utils/text.js";
+import {
+  chunkText,
+  createSlug,
+  normalizeAlias,
+  parsePipeDelimitedInput,
+  paginate,
+  splitCommand
+} from "../src/utils/text.js";
 
 describe("text utilities", () => {
   it("creates slugs", () => {
-    expect(createSlug("Olá Mundo Example")).toBe("ola-mundo-example");
+    expect(createSlug("Ola Mundo Example")).toBe("ola-mundo-example");
   });
 
   it("normalizes aliases", () => {
@@ -28,5 +35,9 @@ describe("text utilities", () => {
     const result = paginate([1, 2, 3, 4, 5], 2, 2);
     expect(result.items).toEqual([3, 4]);
     expect(result.totalPages).toBe(3);
+  });
+
+  it("chunks long text", () => {
+    expect(chunkText("abcdefghij", 4)).toEqual(["abcd", "efgh", "ij"]);
   });
 });

@@ -36,6 +36,58 @@ export function createProfileFactId(): string {
   return makeId(ID_PREFIXES.profileFact);
 }
 
+export function createUserProfileId(): string {
+  return makeId(ID_PREFIXES.userProfile);
+}
+
+export function createGroupProfileId(): string {
+  return makeId(ID_PREFIXES.groupProfile);
+}
+
+export function createUserGroupProfileId(): string {
+  return makeId(ID_PREFIXES.userGroupProfile);
+}
+
+export function createMemoryFactId(): string {
+  return makeId(ID_PREFIXES.memoryFact);
+}
+
+export function createContextUseId(): string {
+  return makeId(ID_PREFIXES.contextUse);
+}
+
+export function createPrivacyId(): string {
+  return makeId(ID_PREFIXES.privacy);
+}
+
+export function createResearchReportId(): string {
+  return makeId(ID_PREFIXES.researchReport);
+}
+
+export function createResearchSourceId(): string {
+  return makeId(ID_PREFIXES.researchSource);
+}
+
+export function createDeepResearchRunId(): string {
+  return makeId(ID_PREFIXES.deepResearchRun);
+}
+
+export function createDeepResearchArtifactId(): string {
+  return makeId(ID_PREFIXES.deepResearchArtifact);
+}
+
+export function createRepoReportId(): string {
+  return makeId(ID_PREFIXES.repoReport);
+}
+
+export function createRepoFileId(): string {
+  return makeId(ID_PREFIXES.repoFile);
+}
+
+export function createCodeReviewId(): string {
+  return makeId(ID_PREFIXES.codeReview);
+}
+
 export function createSummaryId(): string {
   return makeId(ID_PREFIXES.summary);
 }
