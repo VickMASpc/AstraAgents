@@ -12,7 +12,7 @@ AstraAgents is a WhatsApp bot for persistent AI personas, persona-scoped chats, 
 - Performs static-only public GitHub repository analysis and pasted code review.
 - Uses SQLite for persistence and avoids storing raw JIDs in app data.
 
-## Requirements
+## Requirementsa
 
 - Node.js 20+
 - npm 10+
